@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-sui-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up | BriefReady</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/shubh-ui.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/intro.css">
+<script src="/kit/shubh-ui.js" defer></script>
+<script src="/js/scene.js" defer></script>
+<script src="/js/common.js" defer></script>
+<script src="/js/account.js" defer></script>
+</head>
+<body data-scene="account">
+<header class="sui-nav sui-glass sui-glass--frost bar">
+  <a class="brand" href="/">BriefReady</a>
+  <nav aria-label="Main"><a class="plain" href="/login">Sign in</a></nav>
+</header>
+<canvas id="c" aria-hidden="true"></canvas>
+<main class="account">
+  <form class="box" data-glass id="account-form" data-kind="signup" novalidate>
+    <h1>Create your account</h1>
+    <label for="username">Username</label>
+    <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="30" aria-describedby="name-rule">
+    <p class="rule" id="name-rule">3 to 30 letters, numbers or _</p>
+    <label for="password">Password</label><div class="pass"><input id="password" type="password" autocomplete="new-password" maxlength="128" aria-describedby="rule-long"><button class="plain" type="button" data-show="password" aria-label="Show password" aria-pressed="false">Show</button></div>
+    <p class="rule" id="rule-long">8 characters or more</p>
+    <label for="confirm">Confirm password</label><div class="pass"><input id="confirm" type="password" autocomplete="new-password" maxlength="128" aria-describedby="rule-same"><button class="plain" type="button" data-show="confirm" aria-label="Show confirm password" aria-pressed="false">Show</button></div>
+    <p class="rule" id="rule-same" aria-live="polite"></p>
+    <p class="error" id="account-error" role="alert"></p>
+    <button class="sui-btn sui-btn--primary" id="account-button" type="submit">Create account</button>
+    <p class="note">The BriefReady team can read the briefs you create here. Keep your password safe, because we cannot send you a new one. See <a href="/privacy">Privacy</a>.</p>
+    <p>Already have an account? <a href="/login">Sign in</a></p>
+  </form>
+</main>
+<footer><span>Student hackathon project by team Neural_X. Please leave out private details.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

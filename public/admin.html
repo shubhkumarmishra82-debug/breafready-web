@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-sui-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | BriefReady</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/shubh-ui.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/work.css">
+<script src="/kit/shubh-ui.js" defer></script>
+<script src="/js/common.js" defer></script>
+<script src="/js/admin.js" defer></script>
+</head>
+<body data-private hidden>
+<header class="sui-nav sui-glass sui-glass--frost bar">
+  <a class="brand" href="/">BriefReady</a>
+  <nav aria-label="Main"><a class="plain" href="/app">My projects</a><button class="plain" id="sign-out" type="button">Sign out</button></nav>
+</header>
+<main>
+  <div class="page-head"><h1>Every request, in one place</h1></div>
+  <div class="numbers sui-surface"><div><b id="n-requests">0</b><span>requests</span></div><div><b id="n-today">0</b><span>received today (UTC)</span></div><div><b id="n-users">0</b><span>users</span></div><div><b id="n-links">0</b><span>question pages</span></div></div>
+  <div class="tools"><div class="switch sui-glass" data-sui-noshine><button type="button" data-tab="requests" aria-pressed="true">Requests</button><button type="button" data-tab="users" aria-pressed="false">Users</button></div><input id="search" type="search" aria-label="Search" placeholder="Search messages or usernames"></div>
+  <section class="box sui-surface"><button class="plain" id="only" type="button" hidden></button><table><thead id="head"></thead><tbody id="rows"></tbody></table><p class="note" id="nothing" hidden></p><div class="pager"><span class="note" id="page-note"></span><div class="actions"><button class="sui-btn sui-surface" id="back" type="button">Back</button><button class="sui-btn sui-surface" id="forward" type="button">Next</button></div></div></section>
+  <dialog id="detail" class="sui-glass sui-glass--frost" data-sui-noshine aria-label="Request details"></dialog>
+</main>
+<footer><span>Student hackathon project by team Neural_X. Please leave out private details.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

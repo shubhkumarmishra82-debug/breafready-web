@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-sui-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try BriefReady without an account</title>
+<meta name="description" content="Describe the website you want and see your brief take shape.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/source-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/kit/shubh-ui.css">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/try.css">
+<script src="/kit/shubh-ui.js" defer></script>
+<script src="/js/common.js" defer></script>
+<script src="/js/try.js" defer></script>
+</head>
+<body>
+<header class="sui-nav sui-glass sui-glass--frost bar">
+  <a class="brand" href="/">BriefReady</a>
+  <nav aria-label="Main"><a class="sui-btn sui-btn--primary" href="/login">Sign in</a></nav>
+</header>
+<main>
+  <section class="hero">
+    <div class="intro"><h1>Describe your website. Get a clear brief.</h1>
+    <p class="lead">Write it the way you would say it. BriefReady picks out what is already decided and helps you settle the rest.</p></div>
+    <div class="desk" id="desk">
+      <p class="from">Example from a bakery. Move the glass over the words.</p>
+      <p class="big">I need a <button type="button" data-label="Unclear" data-say="Modern can be white and simple, or dark and full of animation. Share two websites you like and the design will match your taste.">modern</button> website for my bakery <button type="button" data-label="Unclear" data-say="Pick the day you want to be online. A date helps everyone plan the work around you.">quickly</button>. Take <button type="button" data-label="Unclear" data-say="You can have a button that opens a chat, or a cart that sends you the full order. Choose the one that suits your business.">orders on WhatsApp</button>. <button type="button" data-label="Confirmed" data-say="This is settled. It goes into your brief in your own words.">I will send photos</button>.</p>
+      <div class="lens" id="lens" aria-hidden="true"></div>
+      <div class="verdict sui-glass sui-glass--frost sui-glass--strong" aria-live="polite"><span class="tag" id="verdict-tag"></span><p id="verdict-text"></p></div>
+    </div>
+  </section>
+
+  <section class="try">
+    <div>
+      <h2>Try it with your idea</h2>
+      <form id="try-form" novalidate>
+        <label for="request">What do you want to build?</label>
+        <textarea id="request" maxlength="8000" placeholder="For example: a website for my shop with photos, prices and a contact form"></textarea>
+        <p class="error" id="try-error" role="alert"></p>
+        <div class="actions"><button class="sui-btn sui-btn--primary" id="try-button" type="submit">See my brief</button></div>
+        <div class="samples"><span class="note">Or start from a sample:</span><button class="plain" type="button" data-sample="bakery">Bakery</button><button class="plain" type="button" data-sample="hinglish">Hinglish</button><button class="plain" type="button" data-sample="clear">School website</button></div>
+      </form>
+    </div>
+    <div class="box sui-surface result" id="result" aria-live="polite"><h3>Your next steps</h3><p class="empty">They appear here once you describe your idea. Nothing is saved until you sign up.</p></div>
+  </section>
+
+  <section class="steps">
+    <h2>What you get</h2>
+    <dl>
+      <div><dt>Your words stay yours</dt><dd>A detail is marked Confirmed only when you said it. Nothing is added to your brief as decided without you.</dd></div>
+      <div><dt>The big decisions come first</dt><dd>You see at most five questions at a time, starting with the ones that change the size of the project the most.</dd></div>
+      <div><dt>Decide together</dt><dd>Share one link with a partner or teammate. They can answer on a phone, with nothing to install and no account to make.</dd></div>
+    </dl>
+  </section>
+</main>
+<footer><span>Student hackathon project by team Neural_X. Please leave out private details.</span><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+<div id="toast" role="status"></div>
+</body>
+</html>

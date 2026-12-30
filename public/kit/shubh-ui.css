@@ -1,0 +1,957 @@
+/*
+  Shubh UI 1.3.3 — liquid glass kit for the web
+  by Shubh (dev-shubh-madara) · MIT
+
+  Drop this file + shubh-ui.js into any site. No build step, no deps.
+  Everything is namespaced with `sui-` so it won't fight your own CSS.
+*/
+
+/* ---------- 0. typed custom props ---------- */
+@property --sui-lens { syntax: "*"; inherits: false; }
+@property --sui-p { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sui-v { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+
+/* ---------- 1. tokens ---------- */
+:root {
+  /* glass material */
+  --sui-tint: rgba(255, 255, 255, 0.16);
+  --sui-tint-strong: rgba(255, 255, 255, 0.62);
+  --sui-tint-solid: rgba(246, 246, 248, 0.96);
+  --sui-blur: 12px;
+  --sui-blur-strong: 28px;
+  --sui-saturate: 1.9;
+  --sui-rim: rgba(255, 255, 255, 0.5);
+  --sui-rim-soft: rgba(255, 255, 255, 0.18);
+  --sui-rim-dark: rgba(0, 0, 0, 0.08);
+  --sui-shine: rgba(255, 255, 255, 0.55);
+  --sui-spec: rgba(255, 255, 255, 0.85);      /* bright edge where light hits */
+  --sui-spec-soft: rgba(255, 255, 255, 0.14);
+  --sui-shade: rgba(0, 0, 0, 0.10);           /* the far side of the glass */
+  --sui-light: 135deg;                        /* where the light comes from */
+  --sui-liquid-tint: rgba(255, 255, 255, 0.07);   /* clear glass: barely there */
+  --sui-liquid-strong: rgba(255, 255, 255, 0.46); /* clear glass that needs readable text */
+  --sui-halo: 0 0 1.5px rgba(255, 255, 255, 0.85);   /* small radius: big blurs cost a lot while scrolling */
+  --sui-surface: rgba(250, 250, 252, 0.8);   /* content panels: no backdrop filter */
+  --sui-island-bg: #000;
+  --sui-island-ink: #fff;
+  --sui-island-top: 12px;
+  --sui-drop: 0 10px 30px -8px rgba(0, 0, 0, 0.28), 0 2px 6px -2px rgba(0, 0, 0, 0.12);
+  --sui-drop-lifted: 0 22px 48px -12px rgba(0, 0, 0, 0.35), 0 4px 10px -4px rgba(0, 0, 0, 0.16);
+
+  /* ink */
+  --sui-ink: #101114;
+  --sui-ink-2: rgba(16, 17, 20, 0.62);
+  --sui-ink-3: rgba(16, 17, 20, 0.36);
+  --sui-hover: rgba(16, 17, 20, 0.07);
+
+  /* accents */
+  --sui-accent: #0a84ff;
+  --sui-on: #34c759;
+  --sui-danger: #ff3b30;
+  --sui-track: rgba(120, 120, 128, 0.22);
+
+  /* shape */
+  --sui-r-xs: 8px;
+  --sui-r-sm: 12px;
+  --sui-r: 20px;
+  --sui-r-lg: 28px;
+  --sui-r-xl: 36px;
+  --sui-capsule: 999px;
+
+  /* type */
+  --sui-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* motion (real spring curves, sampled) */
+  --sui-spring-bouncy: linear(0, 0.066, 0.222, 0.418, 0.615, 0.788, 0.925, 1.022, 1.081, 1.109, 1.114, 1.103, 1.083, 1.06, 1.038, 1.02, 1.005, 0.995, 0.99, 0.987, 0.987, 0.989, 0.991, 0.994, 0.996, 0.998, 1, 1.001, 1.001, 1.001, 1.001, 1.001, 1);
+  --sui-spring-smooth: linear(0, 0.037, 0.126, 0.239, 0.358, 0.474, 0.579, 0.671, 0.748, 0.812, 0.863, 0.903, 0.933, 0.956, 0.972, 0.984, 0.992, 0.998, 1.001, 1.003, 1.004, 1.004, 1.004, 1.004, 1.003, 1.003, 1.002, 1.002, 1.001, 1.001, 1.001, 1.001, 1);
+  --sui-spring-snappy: linear(0, 0.034, 0.119, 0.232, 0.357, 0.482, 0.599, 0.703, 0.791, 0.864, 0.922, 0.965, 0.997, 1.018, 1.031, 1.038, 1.04, 1.039, 1.036, 1.031, 1.026, 1.021, 1.016, 1.012, 1.009, 1.006, 1.003, 1.002, 1, 0.999, 0.999, 0.998, 1);
+  --sui-dur-bouncy: 750ms;
+  --sui-dur-smooth: 550ms;
+  --sui-dur-snappy: 400ms;
+  --sui-dur-fade: 180ms;
+}
+
+/* dark: follows the OS unless the page pins a theme */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-sui-theme="light"]) {
+    --sui-tint: rgba(40, 40, 46, 0.32);
+    --sui-tint-strong: rgba(60, 60, 68, 0.7);
+    --sui-tint-solid: rgba(28, 28, 32, 0.96);
+    --sui-rim: rgba(255, 255, 255, 0.28);
+    --sui-rim-soft: rgba(255, 255, 255, 0.1);
+    --sui-rim-dark: rgba(0, 0, 0, 0.35);
+    --sui-shine: rgba(255, 255, 255, 0.22);
+  --sui-spec: rgba(255, 255, 255, 0.5);
+  --sui-liquid-tint: rgba(8, 8, 12, 0.14);
+  --sui-surface: rgba(24, 24, 30, 0.78);
+  --sui-liquid-strong: rgba(28, 28, 34, 0.55);
+  --sui-halo: 0 1px 1.5px rgba(0, 0, 0, 0.7);
+  --sui-spec-soft: rgba(255, 255, 255, 0.07);
+  --sui-shade: rgba(0, 0, 0, 0.35);
+    --sui-ink: #f4f4f6;
+    --sui-ink-2: rgba(244, 244, 246, 0.66);
+    --sui-ink-3: rgba(244, 244, 246, 0.38);
+    --sui-hover: rgba(255, 255, 255, 0.1);
+    --sui-track: rgba(120, 120, 128, 0.36);
+  }
+}
+:root[data-sui-theme="dark"] {
+  --sui-tint: rgba(40, 40, 46, 0.32);
+  --sui-tint-strong: rgba(60, 60, 68, 0.7);
+  --sui-tint-solid: rgba(28, 28, 32, 0.96);
+  --sui-rim: rgba(255, 255, 255, 0.28);
+  --sui-rim-soft: rgba(255, 255, 255, 0.1);
+  --sui-rim-dark: rgba(0, 0, 0, 0.35);
+  --sui-shine: rgba(255, 255, 255, 0.22);
+  --sui-spec: rgba(255, 255, 255, 0.5);
+  --sui-liquid-tint: rgba(8, 8, 12, 0.14);
+  --sui-surface: rgba(24, 24, 30, 0.78);
+  --sui-liquid-strong: rgba(28, 28, 34, 0.55);
+  --sui-halo: 0 1px 1.5px rgba(0, 0, 0, 0.7);
+  --sui-spec-soft: rgba(255, 255, 255, 0.07);
+  --sui-shade: rgba(0, 0, 0, 0.35);
+  --sui-ink: #f4f4f6;
+  --sui-ink-2: rgba(244, 244, 246, 0.66);
+  --sui-ink-3: rgba(244, 244, 246, 0.38);
+  --sui-hover: rgba(255, 255, 255, 0.1);
+  --sui-track: rgba(120, 120, 128, 0.36);
+}
+
+
+/* ---------- 2. the material ---------- */
+/*
+  A glass surface is five things stacked:
+  backdrop (blur + saturation + refraction on Chromium), a faint tint,
+  a specular rim that is bright where the light hits and dim on the far side,
+  inner thickness (light pooling at the top, shade at the bottom),
+  and a soft shadow underneath so it floats.
+*/
+.sui-glass {
+  --sui-x: 50%;
+  --sui-y: 0%;
+  --sui-shine-o: 0;
+  position: relative;
+  isolation: isolate;
+  color: var(--sui-ink);
+  background-color: var(--sui-tint);
+  -webkit-backdrop-filter: var(--sui-lens, ) blur(var(--sui-blur)) saturate(var(--sui-saturate)) brightness(1.04);
+  backdrop-filter: var(--sui-lens, ) blur(var(--sui-blur)) saturate(var(--sui-saturate)) brightness(1.04);
+  box-shadow:
+    inset 0 1px 1px -0.5px var(--sui-rim),
+    inset 0 0 0 0.5px var(--sui-rim-soft),
+    inset 0 10px 18px -14px var(--sui-spec-soft),
+    inset 0 -12px 20px -16px var(--sui-shade),
+    var(--sui-drop);
+}
+/* specular rim: a 1px ring, brightest facing the light */
+.sui-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--sui-light), var(--sui-spec) 0%, var(--sui-spec-soft) 28%, transparent 50%, var(--sui-spec-soft) 74%, color-mix(in srgb, var(--sui-spec) 55%, transparent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.9;
+}
+/* pointer shine — sits on top, never blocks clicks */
+.sui-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--sui-shine-o);
+  background: radial-gradient(140px circle at var(--sui-x) var(--sui-y), var(--sui-shine), transparent 70%);
+  mix-blend-mode: soft-light;
+  transition: opacity 260ms ease;
+}
+.sui-glass[data-sui-noshine]::after { display: none; }
+
+.sui-glass--strong { background-color: var(--sui-tint-strong); --sui-blur: var(--sui-blur-strong); }
+
+/*
+  Surface (1.3.3) — for content panels: cards, tiles, sections, footers.
+  Same rim, light and shadow as glass, but no backdrop filter, so it costs
+  nothing while scrolling. Measured: a page of glass panels scrolled about
+  2x slower than the same page with surfaces. Glass is for controls and
+  floating pieces; surfaces hold the content.
+*/
+.sui-surface {
+  position: relative;
+  isolation: isolate;
+  color: var(--sui-ink);
+  background-color: var(--sui-surface);
+  box-shadow:
+    inset 0 1px 1px -0.5px var(--sui-spec),
+    inset 0 0 0 0.5px var(--sui-rim-soft),
+    inset 0 12px 22px -18px var(--sui-spec-soft),
+    inset 0 -14px 24px -20px var(--sui-shade),
+    var(--sui-drop);
+}
+.sui-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(var(--sui-light), var(--sui-spec) 0%, var(--sui-spec-soft) 28%, transparent 50%, var(--sui-spec-soft) 74%, color-mix(in srgb, var(--sui-spec) 55%, transparent) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0.8;
+}
+.sui-glass--clear  { background-color: rgba(255, 255, 255, 0.03); --sui-blur: 1.5px; }
+.sui-glass--tinted { background-color: color-mix(in srgb, var(--sui-accent) 55%, transparent); color: #fff; }
+
+/* glass on glass looks muddy — inner glass drops its own blur */
+.sui-glass .sui-glass:not(.sui-menu):not(.sui-sheet) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--sui-hover);
+  box-shadow:
+    inset 0 1px 0.5px 0 var(--sui-rim),
+    inset 0 0 0 0.5px var(--sui-rim-soft),
+    0 4px 14px -4px rgba(0, 0, 0, 0.14);
+}
+.sui-glass .sui-glass:not(.sui-menu):not(.sui-sheet)::before { opacity: 0.55; }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sui-glass { background-color: var(--sui-tint-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .sui-glass, .sui-glass--clear, .sui-glass--strong {
+    background-color: var(--sui-tint-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .sui-glass { box-shadow: inset 0 0 0 1.5px var(--sui-ink-3), var(--sui-drop); background-color: var(--sui-tint-solid); }
+  .sui-glass::before { display: none; }
+}
+
+/*
+  Liquid glass (1.3, the default wherever the lens can run):
+  no blur at all. The centre stays perfectly sharp and slightly magnified,
+  the thick edge bends the world behind it hard, and the rim splits light
+  into a rainbow. Without the lens (Safari, Firefox, reduced transparency)
+  the frosted look above is used instead, so text always stays readable.
+  Opt out per element with sui-glass--frost.
+*/
+.sui-lens-on :where(.sui-glass:not(.sui-glass--frost)) {
+  background-color: var(--sui-liquid-tint);
+  -webkit-backdrop-filter: var(--sui-lens, ) saturate(1.18) brightness(1.03);
+  backdrop-filter: var(--sui-lens, ) saturate(1.18) brightness(1.03);
+  text-shadow: var(--sui-halo);
+  box-shadow:
+    inset 0 1px 1px -0.5px var(--sui-spec),
+    inset 0 0 0 0.5px var(--sui-rim-soft),
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.06),
+    inset 0 12px 22px -18px rgba(255, 255, 255, 0.5),
+    inset 0 -14px 24px -20px var(--sui-shade),
+    var(--sui-drop);
+}
+/* menus, sheets: still clear at the rim, softly frosted inside so text reads */
+.sui-lens-on .sui-glass.sui-glass--strong:not(.sui-glass--frost) {
+  background-color: var(--sui-liquid-strong);
+  -webkit-backdrop-filter: var(--sui-lens, ) blur(var(--sui-blur-strong)) saturate(1.5);
+  backdrop-filter: var(--sui-lens, ) blur(var(--sui-blur-strong)) saturate(1.5);
+  text-shadow: none;
+}
+.sui-lens-on .sui-glass.sui-glass--tinted:not(.sui-glass--frost) { background-color: color-mix(in srgb, var(--sui-accent) 38%, transparent); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35); }
+.sui-lens-on .sui-glass.sui-glass--clear:not(.sui-glass--frost) { background-color: transparent; }
+/* glass inside clear glass is fine — there's no blur to stack. Each layer
+   gets its own bending edge, like the panels inside the reference card. */
+.sui-lens-on .sui-glass .sui-glass:not(.sui-menu):not(.sui-sheet):not(.sui-glass--frost) {
+  -webkit-backdrop-filter: var(--sui-lens, ) saturate(1.12);
+  backdrop-filter: var(--sui-lens, ) saturate(1.12);
+  background-color: var(--sui-liquid-tint);
+}
+.sui-lens-on .sui-glass .sui-glass:not(.sui-menu):not(.sui-sheet)::before { opacity: 0.9; }
+.sui-lens-on .sui-btn.is-pressed:not(.sui-glass--frost) { background-color: var(--sui-liquid-strong); }
+@media (prefers-reduced-transparency: reduce) {
+  .sui-lens-on .sui-glass { background-color: var(--sui-tint-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: none !important; }
+}
+
+/* draggable glass (1.3): [data-sui-drag] — lifts while held, glides when thrown */
+[data-sui-drag] { touch-action: none; cursor: grab; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+[data-sui-drag].is-grabbed { cursor: grabbing; z-index: 20; }
+
+/*
+  Motion: without JS, everything uses CSS spring curves.
+  With JS (html.sui-js) real spring physics drive transforms frame by frame,
+  so movement keeps its speed when you interrupt it — that's what makes it
+  feel physical. CSS then only fades colours and shadows.
+*/
+
+/* ---------- 3. button & press ---------- */
+.sui-btn {
+  --sui-sx: 1;
+  --sui-sy: 1;
+  --sui-tx: 0px;
+  --sui-ty: 0px;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  font: 600 15px/1 var(--sui-font);
+  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 18px;
+  border-radius: var(--sui-r-sm);
+  color: var(--sui-ink);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transform: translate(var(--sui-tx), var(--sui-ty)) scale(var(--sui-sx), var(--sui-sy));
+  transition:
+    transform var(--sui-dur-bouncy) var(--sui-spring-bouncy),
+    background-color 220ms ease,
+    box-shadow 320ms ease,
+    color 180ms ease;
+}
+[data-sui-press]:not(.sui-btn) {
+  transform: translate(var(--sui-tx, 0px), var(--sui-ty, 0px)) scale(var(--sui-sx, 1), var(--sui-sy, 1));
+  transition: transform var(--sui-dur-bouncy) var(--sui-spring-bouncy), box-shadow 320ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.sui-js .sui-btn { transition: background-color 220ms ease, box-shadow 320ms ease, color 180ms ease; }
+.sui-js [data-sui-press]:not(.sui-btn) { transition: box-shadow 320ms ease; }
+
+.sui-btn > svg { width: 20px; height: 20px; flex: none; transition: filter 220ms ease, opacity 220ms ease, transform 400ms var(--sui-spring-bouncy); }
+.sui-btn--round { border-radius: var(--sui-capsule); padding: 0; width: 52px; height: 52px; }
+.sui-btn--round.sui-btn--lg { width: 72px; height: 72px; }
+.sui-btn--round.sui-btn--lg > svg { width: 30px; height: 30px; }
+.sui-btn--capsule { border-radius: var(--sui-capsule); }
+.sui-btn--primary {
+  background-color: var(--sui-accent);
+  color: #fff;
+  box-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.6),
+    inset 0 -8px 14px -10px rgba(0, 0, 0, 0.25),
+    var(--sui-drop);
+}
+
+/* pressed: the glass swells and frosts over — light floods into it */
+.sui-btn.is-pressed {
+  background-color: var(--sui-tint-strong);
+  box-shadow:
+    inset 0 1px 1px -0.5px var(--sui-spec),
+    inset 0 0 24px 2px var(--sui-rim),
+    inset 0 -12px 20px -16px var(--sui-shade),
+    var(--sui-drop-lifted);
+}
+.sui-btn.is-pressed > svg { filter: blur(1px); opacity: 0.6; transform: scale(0.94); }
+.sui-btn--primary.is-pressed { background-color: color-mix(in srgb, var(--sui-accent) 80%, white); }
+.sui-btn:focus-visible { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+.sui-btn[disabled] { opacity: 0.4; cursor: default; }
+
+/* the lens look shared by lifted switch thumbs, slider thumbs and tab selections */
+.sui-switch.is-lifted .sui-switch__thumb,
+.sui-slider.is-lifted .sui-slider__thumb,
+.sui-tabs.is-lifted .sui-tabs__indicator {
+  background-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: var(--sui-lens, ) blur(0.4px) saturate(1.2) brightness(1.1);
+  backdrop-filter: var(--sui-lens, ) blur(0.4px) saturate(1.2) brightness(1.1);
+  box-shadow:
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1.5px rgba(255, 255, 255, 0.45),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.6),
+    inset 0 0 10px rgba(255, 255, 255, 0.3),
+    inset 0 -6px 10px -6px rgba(0, 0, 0, 0.18),
+    0 10px 22px -6px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- 4. switch ---------- */
+.sui-switch {
+  --sui-w: 64px;
+  --sui-h: 28px;
+  --sui-thumb-w: 39px;
+  --sui-p: 0;     /* 0 = off, 1 = on */
+  --sui-lift: 0;  /* 0 = resting thumb, 1 = lifted lens */
+  --sui-sq: 0;    /* squash from speed */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: pan-y;
+  font: 500 15px/1.2 var(--sui-font);
+  color: var(--sui-ink);
+  transition: --sui-p var(--sui-dur-bouncy) var(--sui-spring-bouncy);
+}
+.sui-switch:has(> input:checked) { --sui-p: 1; }
+.sui-js .sui-switch { transition: none; }
+.sui-switch > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sui-switch__track {
+  position: relative;
+  flex: none;
+  width: var(--sui-w);
+  height: var(--sui-h);
+  border-radius: var(--sui-capsule);
+  background-color: color-mix(in srgb, var(--sui-on) clamp(0%, calc(var(--sui-p) * 100%), 100%), var(--sui-track));
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.sui-switch > input:focus-visible + .sui-switch__track { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+.sui-switch > input:disabled + .sui-switch__track { opacity: 0.45; }
+.sui-switch__thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: var(--sui-thumb-w);
+  height: calc(var(--sui-h) - 4px);
+  border-radius: var(--sui-capsule);
+  background-color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.06), inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+  transform:
+    translateX(calc(var(--sui-p) * (var(--sui-w) - var(--sui-thumb-w) - 4px)))
+    scale(calc(1 + var(--sui-lift) * 0.45 + var(--sui-sq)), calc(1 + var(--sui-lift) * 0.6 - var(--sui-sq) * 0.6));
+  transition: background-color 200ms ease, box-shadow 260ms ease;
+  will-change: transform;
+}
+/* no-JS fallback for the lift */
+html:not(.sui-js) .sui-switch.is-lifted { --sui-lift: 1; }
+
+/* ---------- 5. slider ---------- */
+.sui-slider {
+  --sui-v: 0.5;
+  --sui-h: 6px;
+  --sui-lift: 0;
+  --sui-sq: 0;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 44px;
+  cursor: pointer;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: --sui-v var(--sui-dur-smooth) var(--sui-spring-smooth);
+}
+.sui-js .sui-slider, .sui-slider.is-dragging { transition: none; }
+.sui-slider > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sui-slider__track,
+.sui-slider__mag-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--sui-h);
+  margin-top: calc(var(--sui-h) / -2);
+  border-radius: var(--sui-capsule);
+  background-color: var(--sui-track);
+  box-shadow: inset 0 1px 1.5px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+.sui-slider__fill,
+.sui-slider__mag-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--sui-v) * 100%);
+  border-radius: inherit;
+  background-color: var(--sui-accent);
+}
+.sui-slider__thumb {
+  --sui-tw: 38px;
+  --sui-th: 24px;
+  position: absolute;
+  top: 50%;
+  left: calc(var(--sui-v) * (100% - var(--sui-tw)));
+  width: var(--sui-tw);
+  height: var(--sui-th);
+  margin-top: calc(var(--sui-th) / -2);
+  border-radius: var(--sui-capsule);
+  background-color: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16), 0 1px 1px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  transform: scale(calc(1 + var(--sui-lift) * 0.75 + var(--sui-sq)), calc(1 + var(--sui-lift) * 0.85 - var(--sui-sq) * 0.5));
+  transition: background-color 200ms ease, box-shadow 260ms ease;
+  will-change: transform;
+}
+.sui-slider:not([data-sui-pointer]):has(> input:focus-visible) .sui-slider__thumb { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+html:not(.sui-js) .sui-slider.is-lifted { --sui-lift: 1; }
+/* magnified copy of the track for browsers without the real lens */
+.sui-slider__mag { position: absolute; inset: 0; opacity: 0; transition: opacity 180ms ease; }
+.sui-slider__mag-inner {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--sui-sw, 0px);
+  left: calc(var(--sui-v) * (var(--sui-tw) - var(--sui-sw, 0px)));
+}
+.sui-slider.is-lifted .sui-slider__mag { opacity: 1; }
+.sui-lens-on .sui-slider__mag { display: none; }
+
+/* ---------- 6. menu ---------- */
+.sui-menu-wrap { position: relative; display: inline-block; }
+.sui-menu {
+  --sui-o: 1;
+  position: absolute;
+  z-index: 50;
+  min-width: 200px;
+  padding: 6px;
+  border-radius: var(--sui-r);
+  font: 500 15px/1.2 var(--sui-font);
+  list-style: none;
+  margin: 0;
+  transform-origin: var(--sui-origin, top left);
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.35);
+  filter: blur(6px);
+  transition:
+    transform var(--sui-dur-snappy) var(--sui-spring-snappy),
+    opacity var(--sui-dur-fade) ease,
+    filter var(--sui-dur-fade) ease,
+    visibility 0s linear var(--sui-dur-smooth);
+}
+.sui-menu[data-open="true"] {
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+  filter: blur(0);
+  transition:
+    transform var(--sui-dur-bouncy) var(--sui-spring-bouncy),
+    opacity var(--sui-dur-fade) ease,
+    filter var(--sui-dur-fade) ease,
+    visibility 0s;
+}
+/* JS drives the morph itself */
+.sui-js .sui-menu, .sui-js .sui-menu[data-open="true"] { transition: none; }
+.sui-js .sui-menu > :not(.sui-menu__hl) { opacity: var(--sui-o); }
+.sui-menu[popover] { position: fixed; inset: auto; margin: 0; border: 0; overflow: visible; }
+.sui-menu[data-place~="top"] { bottom: calc(100% + 10px); }
+.sui-menu[data-place~="bottom"] { top: calc(100% + 10px); }
+.sui-menu[data-place~="left"] { left: 0; }
+.sui-menu[data-place~="right"] { right: 0; }
+/* the highlight that glides under your finger */
+.sui-menu__hl {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 0;
+  height: var(--sui-hl-h, 44px);
+  transform: translateY(var(--sui-hl-y, 0px)) scale(var(--sui-hl-s, 1));
+  border-radius: var(--sui-r-sm);
+  background-color: var(--sui-hover);
+  box-shadow: inset 0 1px 0.5px var(--sui-rim-soft);
+  opacity: var(--sui-hl-o, 0);
+  pointer-events: none;
+}
+.sui-menu__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  border-radius: var(--sui-r-sm);
+  cursor: pointer;
+  transition: transform var(--sui-dur-bouncy) var(--sui-spring-bouncy);
+}
+.sui-menu__item > svg { width: 18px; height: 18px; flex: none; }
+.sui-menu__item:focus-visible { outline: 2px solid var(--sui-accent); outline-offset: -2px; }
+.sui-menu__item.is-pressed { transform: scale(1.04); }
+.sui-menu__item--danger { color: var(--sui-danger); }
+.sui-menu__sep { height: 1px; margin: 4px 10px; background: var(--sui-rim-dark); }
+
+/* ---------- 7. tab bar ---------- */
+.sui-tabs {
+  --sui-ix: 0px;
+  --sui-iw: 0px;
+  --sui-lift: 0;
+  --sui-sq: 0;
+  position: relative;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--sui-capsule);
+  font: 600 11px/1 var(--sui-font);
+  touch-action: pan-y;
+}
+.sui-tabs__indicator {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: var(--sui-iw);
+  border-radius: var(--sui-capsule);
+  background-color: var(--sui-hover);
+  box-shadow: inset 0 1px 0.5px var(--sui-rim-soft);
+  pointer-events: none;
+  transform:
+    translateX(var(--sui-ix))
+    scale(calc(1 + var(--sui-lift) * 0.16 + var(--sui-sq)), calc(1 + var(--sui-lift) * 0.26 - var(--sui-sq) * 0.6));
+  transition:
+    transform var(--sui-dur-bouncy) var(--sui-spring-bouncy),
+    width var(--sui-dur-smooth) var(--sui-spring-smooth),
+    background-color 200ms ease,
+    box-shadow 260ms ease;
+  will-change: transform;
+}
+.sui-js .sui-tabs__indicator, .sui-tabs.is-dragging .sui-tabs__indicator { transition: background-color 200ms ease, box-shadow 260ms ease; }
+html:not(.sui-js) .sui-tabs.is-lifted { --sui-lift: 1; }
+.sui-tabs__tab {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--sui-ink-2);
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 72px;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: var(--sui-capsule);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 220ms ease, transform 500ms var(--sui-spring-bouncy);
+}
+.sui-tabs__tab > svg { width: 22px; height: 22px; }
+.sui-tabs__tab[aria-selected="true"], .sui-tabs__tab.is-hot { color: var(--sui-accent); }
+.sui-tabs__tab:focus-visible { outline: 2px solid var(--sui-accent); outline-offset: -2px; }
+
+/* ---------- 8. bars, panels, cards ---------- */
+.sui-toolbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--sui-capsule);
+}
+.sui-toolbar > .sui-btn { background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; min-width: 44px; padding: 0 12px; border-radius: var(--sui-capsule); }
+.sui-toolbar > .sui-btn::before { display: none; }
+.sui-toolbar > .sui-btn.is-pressed { background-color: var(--sui-hover); box-shadow: none; }
+
+.sui-nav {
+  position: sticky;
+  top: 12px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 12px auto 0;
+  width: min(1100px, calc(100% - 24px));
+  min-height: 56px;
+  padding: 6px 8px 6px 18px;
+  border-radius: var(--sui-r-lg);
+  font: 600 15px/1 var(--sui-font);
+  transition: background-color 400ms ease, box-shadow 400ms ease;
+}
+.sui-nav.is-scrolled { background-color: var(--sui-tint-strong); }
+.sui-nav a { color: inherit; text-decoration: none; }
+
+.sui-panel { border-radius: var(--sui-r-lg); padding: 20px; }
+.sui-card { border-radius: var(--sui-r-lg); padding: 22px; }
+html:not(.sui-js) .sui-card.is-pressed { transform: scale(0.985); }
+
+.sui-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 52px;
+  padding: 4px;
+  font: 500 15px/1.3 var(--sui-font);
+}
+.sui-row + .sui-row { border-top: 0.5px solid var(--sui-rim-dark); }
+
+/* ---------- 9. sheet ---------- */
+.sui-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--sui-dur-smooth) ease, visibility 0s linear var(--sui-dur-smooth);
+}
+.sui-sheet-backdrop[data-open="true"] { opacity: 1; visibility: visible; transition: opacity var(--sui-dur-smooth) ease, visibility 0s; }
+.sui-js .sui-sheet-backdrop, .sui-js .sui-sheet-backdrop[data-open="true"] { transition: none; opacity: var(--sui-bd, 0); }
+.sui-sheet {
+  position: fixed;
+  z-index: 91;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+  max-height: 85vh;
+  overflow: auto;
+  padding: 10px 20px 24px;
+  border-radius: var(--sui-r-xl);
+  transform: translateY(calc(100% + 24px));
+  transition: transform var(--sui-dur-smooth) var(--sui-spring-smooth);
+}
+.sui-sheet[data-open="true"] { transform: translateY(var(--sui-drag, 0px)); transition: transform var(--sui-dur-bouncy) var(--sui-spring-bouncy); }
+.sui-js .sui-sheet, .sui-js .sui-sheet[data-open="true"] { transform: translateY(var(--sui-sy, calc(100% + 40px))); transition: none; }
+.sui-sheet:not([data-open="true"]):not(.is-moving) { visibility: hidden; }
+.sui-sheet__grab { width: 40px; height: 5px; margin: 0 auto 14px; border-radius: 99px; background: var(--sui-ink-3); cursor: grab; touch-action: none; }
+
+/* ---------- 10. dynamic island ---------- */
+/*
+  A black capsule that morphs between states (hidden / compact / expanded /
+  any pane you add). JS animates its real width and height on springs, so
+  the content is never stretched; panes cross-fade with a little blur.
+*/
+.sui-island {
+  position: fixed;
+  top: var(--sui-island-top);
+  left: 50%;
+  z-index: 100;
+  width: 120px;
+  height: 36px;
+  border-radius: 999px;
+  translate: -50% 0;
+  background-color: var(--sui-island-bg);
+  color: var(--sui-island-ink);
+  font: 600 14px/1.2 var(--sui-font);
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 10px 30px -8px rgba(0, 0, 0, 0.45), inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  will-change: width, height, transform;
+}
+.sui-island[data-state="hidden"]:not(.is-moving) { visibility: hidden; }
+.sui-island:focus-visible { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+.sui-island--glass {
+  background-color: var(--sui-tint-strong);
+  -webkit-backdrop-filter: blur(var(--sui-blur-strong)) saturate(var(--sui-saturate));
+  backdrop-filter: blur(var(--sui-blur-strong)) saturate(var(--sui-saturate));
+  color: var(--sui-ink);
+  box-shadow: inset 0 1px 1px -0.5px var(--sui-rim), inset 0 0 0 0.5px var(--sui-rim-soft), var(--sui-drop-lifted);
+}
+.sui-island__pane {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: max-content;
+  max-width: var(--sui-island-max, min(calc(100vw - 24px), 420px));
+  box-sizing: border-box;
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateX(-50%) scale(0.9);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  transition: opacity 160ms ease, filter 200ms ease, transform 420ms var(--sui-spring-bouncy);
+}
+.sui-island__pane.is-current {
+  opacity: 1;
+  filter: blur(0);
+  transform: translateX(-50%) scale(1);
+  pointer-events: auto;
+  transition: opacity 260ms ease 90ms, filter 300ms ease 70ms, transform 520ms var(--sui-spring-bouncy) 40ms;
+}
+.sui-island__pane[data-state="compact"] { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px; white-space: nowrap; }
+.sui-island__pane[data-state="expanded"] { padding: 16px 20px 18px; }
+
+/* ---------- 10b. stepper (1.2) ---------- */
+/* minus / number / plus. The number rolls up or down on a spring. */
+.sui-stepper {
+  --sui-roll: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--sui-capsule);
+  font: 600 17px/1 var(--sui-font);
+}
+.sui-stepper > input {
+  width: 3.2ch;
+  min-width: 44px;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  appearance: textfield;
+  -moz-appearance: textfield;
+  transform: translateY(calc(var(--sui-roll) * 70%));
+  opacity: calc(1 - min(1, max(var(--sui-roll), calc(var(--sui-roll) * -1))) * 1.4);
+}
+.sui-stepper > input::-webkit-outer-spin-button,
+.sui-stepper > input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.sui-stepper > input:focus-visible { outline: 2px solid var(--sui-accent); outline-offset: 4px; border-radius: 6px; }
+.sui-stepper__btn.sui-btn {
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: var(--sui-capsule);
+  background: transparent;
+  box-shadow: none;
+  font-size: 22px;
+  font-weight: 500;
+}
+.sui-stepper__btn.sui-btn::before { display: none; }
+.sui-stepper__btn.sui-btn.is-pressed { background-color: var(--sui-hover); box-shadow: none; }
+.sui-stepper__btn[aria-disabled="true"] { opacity: 0.3; }
+.sui-stepper { overflow: hidden; }
+
+/* ---------- 10c. vertical slider (1.2) ---------- */
+/* Control Center style: drag anywhere, it moves by how far you drag.
+   Pull past the end and the whole thing stretches, then springs back. */
+.sui-vslider {
+  --sui-v: 0.5;
+  --sui-stretch: 0;      /* + past the top, - past the bottom */
+  position: relative;
+  display: inline-block;
+  width: 76px;
+  height: 180px;
+  border-radius: 26px;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 100%;
+  transform:
+    scale(calc(1 - (max(var(--sui-stretch), calc(var(--sui-stretch) * -1))) * 0.18), calc(1 + max(var(--sui-stretch), calc(var(--sui-stretch) * -1)) * 0.12));
+}
+.sui-vslider.is-top { transform-origin: 50% 100%; }
+.sui-vslider.is-bottom { transform-origin: 50% 0%; }
+.sui-vslider > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.sui-vslider__fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--sui-v) * 100%);
+  background-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.6);
+}
+.sui-vslider__icon {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  width: 26px;
+  height: 26px;
+  translate: -50% 0;
+  color: var(--sui-ink);
+  mix-blend-mode: difference;
+  filter: invert(1);
+  pointer-events: none;
+  transition: transform 400ms var(--sui-spring-bouncy);
+}
+.sui-vslider__icon > svg { width: 100%; height: 100%; }
+.sui-vslider.is-dragging { cursor: grabbing; }
+.sui-vslider:has(> input:focus-visible) { outline: 2px solid var(--sui-accent); outline-offset: 3px; }
+:root[data-sui-theme="dark"] .sui-vslider__fill { background-color: rgba(255, 255, 255, 0.88); }
+
+/* ---------- 10d. scroll reveal (1.2) ---------- */
+.sui-js [data-sui-reveal]:not(.is-revealed) { opacity: 0; }
+
+/* ---------- 10e. edge light (1.3.1) ---------- */
+/*
+  data-sui-glow — a thin moving light that runs around the inside of the rim:
+  white with a red and a blue fringe, like light catching the edge of real
+  glass. It only reaches ~4px (about 1 mm) inside the edge. Two lights travel
+  at different speeds in opposite directions, so it never looks like a loop.
+  data-sui-glow="slow" | "fast" changes the pace. Use it on one or two hero
+  pieces per screen, not on everything.
+*/
+.sui-edge-light {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: var(--sui-glow-width, 4px);
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  /* only the rim band is visible */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  contain: strict;
+}
+.sui-edge-light > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  min-height: 150%;
+  translate: -50% -50%;
+  border-radius: 50%;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.sui-edge-light__a {
+  background: conic-gradient(
+    transparent 0deg, transparent 10deg,
+    rgba(255, 60, 80, 0.9) 34deg, #fff 50deg, rgba(80, 130, 255, 0.95) 66deg,
+    transparent 92deg, transparent 190deg,
+    rgba(80, 130, 255, 0.7) 210deg, rgba(255, 255, 255, 0.9) 222deg, rgba(255, 60, 80, 0.7) 234deg,
+    transparent 256deg);
+  animation: sui-spin var(--sui-glow-speed, 7s) linear infinite;
+}
+.sui-edge-light__b {
+  opacity: 0.85;
+  background: conic-gradient(
+    transparent 0deg, transparent 30deg,
+    rgba(80, 130, 255, 0.85) 50deg, #fff 60deg, rgba(255, 60, 80, 0.85) 70deg,
+    transparent 92deg);
+  animation: sui-spin-back calc(var(--sui-glow-speed, 7s) * 1.55) linear infinite;
+}
+[data-sui-glow="slow"] { --sui-glow-speed: 12s; }
+[data-sui-glow="fast"] { --sui-glow-speed: 4s; }
+@keyframes sui-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes sui-spin-back { from { transform: rotate(180deg); } to { transform: rotate(-180deg); } }
+.sui-edge-light.is-paused > i, .sui-scrolling .sui-edge-light > i { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .sui-edge-light > i { animation: none; } }
+@media (prefers-contrast: more) { .sui-edge-light { display: none; } }
+
+/* ---------- 11. helpers ---------- */
+.sui-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+.sui-lens-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ---------- 12. reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .sui-btn, .sui-switch, .sui-switch__thumb, .sui-slider, .sui-slider__thumb, .sui-menu, .sui-menu[data-open="true"],
+  .sui-tabs__indicator, .sui-card, .sui-sheet, .sui-vslider__icon, .sui-sheet[data-open="true"], .sui-menu__item, .sui-island__pane, [data-sui-press] {
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+  }
+  .sui-menu { filter: none !important; }
+  .sui-island__pane { filter: none !important; }
+}

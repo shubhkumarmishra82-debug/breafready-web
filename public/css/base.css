@@ -1,0 +1,129 @@
+/* BriefReady look: black, white light and one red. Red always means "still open".
+   Loaded after the Shubh UI kit. Change the values in :root to change the whole site. */
+@font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format("woff2"); font-weight: 600 900; font-stretch: 125%; font-display: swap; }
+@font-face { font-family: "Source Sans"; src: url(/fonts/source-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Source Sans"; src: url(/fonts/source-sans-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+
+:root[data-sui-theme="dark"] {
+  --bg: #000;
+  --slab: #0c0c0e;
+  --field: #060607;
+  --line: #2a2729;
+  --edge: #4b4649;     /* borders of fields */
+  --paper: #f6f3f3;
+  --soft: #b3acae;
+  --red: #ff2d3d;
+  --yes: #ffffff;      /* Confirmed */
+  --maybe: #ff5865;    /* Unclear */
+  --no: #a59da0;       /* Missing */
+  --head: Archivo, Impact, sans-serif;
+  --sui-font: "Source Sans", system-ui, sans-serif;
+  --sui-accent: var(--paper);
+  --sui-ink: var(--paper);
+  --sui-ink-2: var(--soft);
+  --sui-surface: rgba(12, 12, 14, .86);
+  --sui-tint: rgba(24, 24, 27, .46);
+  --sui-tint-strong: rgba(20, 20, 23, .74);
+  --sui-tint-solid: #161618;
+  --sui-spec: rgba(255, 255, 255, .8);
+  --sui-spec-soft: rgba(255, 255, 255, .1);
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; color: var(--paper); font: 400 17px/1.5 var(--sui-font); overflow-x: clip; }
+/* A still frame of our own 3D swarm. Glass needs light behind it to look like glass. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: url(/img/swarm.webp) center / cover; opacity: .75; }
+@media (max-width: 760px) { body::before { opacity: .4; } }
+
+/* Thick glass: bright edge where the light comes from, a softer one where it leaves */
+.sui-glass.sui-glass--frost { box-shadow: inset 0 1.5px 1px -.5px rgba(255, 255, 255, .75), inset 1px 0 1px -.5px rgba(255, 255, 255, .3), inset 0 -1px 1px -.5px rgba(255, 255, 255, .28), inset 0 22px 26px -24px rgba(255, 255, 255, .5), inset 0 -18px 24px -22px rgba(255, 255, 255, .22), 0 18px 44px -14px rgba(0, 0, 0, .9); }
+main { flex: 1; width: min(1240px, 100% - 40px); margin: 0 auto; }
+h1, h2, h3 { font-family: var(--head); font-weight: 800; font-stretch: 125%; line-height: 1.08; letter-spacing: -.025em; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; }
+h3 { font-size: 17px; line-height: 1.25; letter-spacing: -.01em; }
+p { margin: 0; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
+/* top bar */
+.sui-nav.bar { width: min(1240px, 100% - 24px); min-height: 60px; padding: 8px 10px 8px 20px; border-radius: 18px; }
+.brand { font: 900 19px/1 var(--head); font-stretch: 125%; letter-spacing: -.02em; text-decoration: none; }
+.bar nav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.bar .who { color: var(--soft); max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 8px; }
+
+/* buttons */
+.sui-btn { border-radius: 12px; font: 700 16px/1.1 var(--sui-font); letter-spacing: 0; white-space: nowrap; }
+.sui-btn--primary, .sui-btn--primary.is-pressed, .sui-nav .sui-btn--primary { background-color: var(--paper); color: #000; text-shadow: none; }
+.plain { appearance: none; border: 0; background: none; color: var(--soft); font: 400 16px/1.2 var(--sui-font); padding: 0 10px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 10px; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; text-align: left; }
+.plain:hover { color: var(--paper); text-decoration-color: currentColor; }
+.bar .plain { text-decoration: none; }
+.actions > .plain:first-child, section > .plain { margin-left: -10px; }
+.danger { color: var(--maybe); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+
+/* forms */
+label { font-weight: 700; }
+input, textarea, select { width: 100%; font: 400 17px/1.45 var(--sui-font); color: var(--paper); background: var(--field); border: 1px solid var(--edge); border-radius: 12px; padding: 11px 14px; min-height: 48px; }
+textarea { resize: vertical; display: block; }
+input::placeholder, textarea::placeholder { color: #938b8e; }
+input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--paper); outline-offset: 1px; }
+.error { color: var(--maybe); }
+.error:empty { display: none; }
+summary { border-radius: 8px; }
+.note { color: var(--soft); }
+
+/* boxes */
+.box { border-radius: 22px; padding: 24px; }
+.tag { font: 700 14px/1 var(--sui-font); white-space: nowrap; }
+.tag.Confirmed, .n-yes { color: var(--yes); }
+.tag.Unclear, .n-maybe { color: var(--maybe); }
+.tag.Missing, .n-no { color: var(--no); }
+.counts { display: flex; flex-wrap: wrap; gap: 4px 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* words in the client's message. The line under them differs too, so colour is not the only sign. */
+mark { background: none; color: inherit; cursor: pointer; border-radius: 4px; padding: 1px 2px; text-decoration: underline 2px; text-underline-offset: 5px; }
+mark.Confirmed { color: var(--yes); font-weight: 700; }
+mark.Unclear { color: var(--maybe); text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+mark.on { background: #3a2125; }
+
+/* messages */
+#toast { position: fixed; left: 50%; bottom: 24px; z-index: 120; max-width: calc(100% - 32px); padding: 14px 20px; border-radius: 14px; font-weight: 700; background: var(--paper); color: #000; transform: translate(-50%, 90px); opacity: 0; transition: transform .35s var(--sui-spring-smooth), opacity .2s; pointer-events: none; }
+#toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+footer { width: min(1240px, 100% - 40px); margin: 72px auto 0; padding: 22px 0 32px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 22px; border-top: 1px solid var(--line); }
+footer a { display: inline-flex; align-items: center; min-height: 32px; }
+footer span { flex: 1 1 260px; }
+
+/* text pages */
+.doc { max-width: 700px; padding: 56px 0 0; }
+.doc h1 { font-size: 38px; margin-bottom: 20px; }
+.doc h2 { font-size: 22px; margin: 32px 0 8px; }
+
+/* sign in and sign up */
+.account { position: relative; display: grid; justify-items: end; align-items: center; padding: 40px 0; }
+.account form { width: min(440px, 100%); }
+.account form { display: grid; gap: 8px; }
+.account form.box { padding: 32px; border-radius: 32px; }
+.account h1 { font-size: 27px; margin-bottom: 10px; }
+.account label { margin-top: 10px; }
+.account .sui-btn { margin-top: 16px; min-height: 50px; }
+.pass { position: relative; }
+.pass input { padding-right: 76px; }
+.pass button { position: absolute; right: 4px; top: 2px; }
+.rule { color: var(--soft); font-size: 16px; }
+.rule.good { color: var(--yes); font-weight: 700; }
+
+@media (max-width: 860px) {
+  .account { justify-items: center; padding: 28px 0; }
+}
+@media (max-width: 560px) {
+  main, footer { width: calc(100% - 32px); }
+  .box { padding: 18px; border-radius: 18px; }
+  .account form.box { padding: 22px; }
+  .bar .who { display: none; }
+  footer span { flex-basis: 100%; }
+  .doc h1 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }

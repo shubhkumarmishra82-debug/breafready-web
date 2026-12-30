@@ -1,0 +1,3 @@
+/* Without JavaScript the front page is a normal page */
+canvas, .track, #skip { display: none; }
+.cap, .cap.mid, .cap.end { position: static; visibility: visible !important; opacity: 1 !important; transform: none; width: auto; padding: 60px 20px; }

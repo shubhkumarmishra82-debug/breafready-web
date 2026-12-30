@@ -1,0 +1,32 @@
+/* The short 3D front page, and the 3D background of the sign-in pages. js/scene.js draws the canvas and the glass. */
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: -1; }
+body[data-scene]::before { display: none; }
+.intro-page main { flex: none; width: auto; margin: 0; }
+.track { height: 360vh; }
+.top { position: fixed; inset: 0 0 auto; z-index: 3; display: flex; justify-content: space-between; align-items: center; padding: 20px clamp(18px, 4vw, 60px); }
+.top a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.top #skip { font-weight: 700; border-bottom: 2px solid var(--red); min-height: 34px; }
+.cap { position: fixed; z-index: 2; left: clamp(18px, 6vw, 100px); top: 50%; width: min(560px, 44vw); transform: translateY(-50%); will-change: opacity, translate; }
+.cap:not(:first-child) { visibility: hidden; opacity: 0; }
+.cap h1, .cap h2 { font-size: clamp(27px, 3.7vw, 58px); line-height: .98; }
+.cap p { margin-top: 16px; color: #c3bdbe; font-size: 19px; max-width: 44ch; }
+.cap.mid { left: 0; right: 0; width: auto; top: auto; bottom: 6vh; transform: none; text-align: center; padding: 0 20px; }
+.cap.mid h1 { font-size: clamp(27px, 3.4vw, 52px); }
+.cap.mid p { margin-inline: auto; }
+.cap.end { top: auto; bottom: 7vh; left: 50%; right: auto; transform: translateX(-50%); width: min(600px, 100% - 32px); padding: 30px 32px 22px; text-align: center; border-radius: 34px; }
+.cap.end h2 { font-size: clamp(26px, 3vw, 40px); }
+.cap.end p { margin: 12px auto 0; color: #dcd6d7; }
+.cap.end .sui-btn { margin-top: 20px; min-height: 58px; min-width: 220px; font-size: 19px; border-radius: 16px; }
+.cap.end .small { font-size: 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; margin-top: 12px; }
+.cap.end .small a { min-height: 40px; display: inline-flex; align-items: center; }
+
+/* When the scene draws the glass, the box itself stays empty. Without WebGL it falls back to normal glass. */
+[data-glass] { background: rgba(20, 20, 22, .72); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 1px rgba(255, 255, 255, .12); }
+.real-glass [data-glass] { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+.leaving main, .leaving .top { opacity: 0; transition: opacity .3s; }
+
+@media (max-width: 820px) {
+  .cap { left: 20px; right: 20px; width: auto; top: auto; bottom: 8vh; transform: none; }
+  .cap p { font-size: 18px; }
+  .cap.end { left: 16px; right: 16px; width: auto; transform: none; bottom: 5vh; padding: 24px 20px 14px; border-radius: 28px; }
+}
